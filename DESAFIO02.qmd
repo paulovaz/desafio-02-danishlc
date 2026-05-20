@@ -1,0 +1,86 @@
+---
+title: "DESAFIO 02: Elementos de Aprendizado de Máquina"
+subtitle: "Modelagem Preditiva via Regressão Logística e Análise de Performance"
+author: "Kamylla Dianne Fonseca Landim, Lorrayne Silva, Paulo Emílio Silva Vaz"
+date: "2026-05-24"
+format: pdf
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# Exercício 1 - Classificação de Clientes (Porto Seguro)
+
+## Introdução
+
+O objetivo deste exercício é realizar a análise de consistência e ajustar um modelo de regressão logística utilizando a base de dados `PortoSeguro.xlsx`. O intuito principal é estimar a probabilidade de ocorrência do sinistro ($y=1$) com base em 68 variáveis explicativas, avaliando o comportamento do classificador por meio da metodologia da Curva ROC.
+
+## Leitura e Consistência dos Dados
+
+Nesta etapa, carregamos as bibliotecas necessárias para a manipulação de dados e modelagem, lemos o arquivo original e removemos variáveis de identificação estrita que não possuem valor informacional preditivo.
+
+\`\`\`{r passo1-leitura} \# Carregamento das bibliotecas indispensáveis library(readxl) library(dplyr) library(pROC)
+
+# Leitura da base de dados Porto Seguro
+
+porto \<- read_excel("DESAFIO 02/PortoSeguro.xlsx")
+
+# Análise de consistência: Eliminação da coluna 'id'
+
+porto_clean \<- porto %\>% select(-id)
+
+# Diagnóstico de dados ausentes estruturais (NAs)
+
+total_na \<- sum(is.na(porto_clean)) cat("Quantidade de valores perdidos (NA):", total_na, "\n")
+
+## Análise Exploratória da Variável Resposta
+
+Verificamos a frequência absoluta e proporcional das classes para avaliar o nível de desbalanceamento do target.
+
+```{r}
+#| fig-width: 8
+#| fig-height: 6
+
+# Tabela de frequências da variável resposta (usando y minúsculo)
+dist_target <- table(porto_clean$y)
+print(dist_target)
+
+# Proporção das classes
+prop.table(dist_target)
+
+# Representação gráfica institucional do desbalanceamento
+barplot(dist_target, 
+        main = "Distribuição da Variável Resposta (y) - Porto Seguro", 
+        xlab = "Classes (0 = Não-Sinistro, 1 = Sinistro)", 
+        ylab = "Frequência Absoluta", 
+        col = c("#005088", "#DAA520"))
+```
+
+## Ajuste do Modelo de Regressão Logística
+
+Ajustamos o Modelo Linear Generalizado (GLM) sob a família exponencial Binomial utilizando a função de ligação padrão *logit*.
+
+```{r}
+# Modelagem logística considerando todas as covariáveis
+modelo_porto <- glm(y ~ ., family = binomial(link = "logit"), data = porto_clean)
+
+# Exibição resumida dos parâmetros e deviances do ajuste
+summary(modelo_porto)
+```
+
+## Ajuste do Modelo de Regressão Logística
+
+Ajustamos o Modelo Linear Generalizado (GLM) sob a família exponencial Binomial utilizando a função de ligação padrão *logit*.
+
+```{r}
+# Modelagem logística considerando todas as covariáveis
+modelo_porto <- glm(y ~ ., family = binomial(link = "logit"), data = porto_clean)
+
+# Exibição resumida dos parâmetros e deviances do ajuste
+summary(modelo_porto)
+```
+
+## Análise da Curva ROC, Sensibilidade e Especificidade
+
+Calculamos o poder de discriminação do modelo ajustado e extraímos as taxas de acerto utilizando o ponto de corte ótimo baseado no critério de Youden.
